@@ -12,6 +12,7 @@ src/basicconfig.json
 /deno.lock
 
 .clinic/
+.profiles/
 **basicconfig.json
 **filetag.json
 *.log

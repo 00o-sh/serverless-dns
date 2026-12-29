@@ -14,7 +14,6 @@ import * as util from "../../commons/util.js";
 import * as cfg from "../../core/cfg.js";
 import { BlocklistWrapper, isPast } from "../../plugins/rethinkdns/main.js";
 import { log } from "../log.js";
-// import mmap from "@riaskov/mmap-io";
 
 const blocklistsDir = "./blocklists__";
 const tdFile = "td.txt";
@@ -76,32 +75,9 @@ function save(bw) {
  * @returns {Buffer?}
  */
 async function fmmap(fp) {
-  const dynimports = envutil.hasDynamicImports();
-  const isNode = envutil.isNode();
-  const isBun = envutil.isBun();
-  const isDeno = envutil.isDeno();
-
-  if (dynimports && isNode) {
-    log.i("mmap f:", fp, "on node");
-    try {
-      const mmap = (await import("@riaskov/mmap-io")).default;
-      const fd = fs.openSync(fp, "r+");
-      const fsize = fs.fstatSync(fd).size;
-      const rxprot = mmap.PROT_READ; // protection
-      const mpriv = mmap.MAP_SHARED; // privacy
-      const madv = mmap.MADV_RANDOM; // madvise
-      const offset = 0;
-      log.i("mmap f:", fp, "size:", fsize, "\nNOTE: md5 checks will fail");
-      return mmap.map(fsize, rxprot, mpriv, fd, offset, madv);
-    } catch (ex) {
-      log.e("mmap f:", fp, "import failed", ex);
-      return null;
-    }
-  } else if (isBun) {
+  if (envutil.isBun()) {
     log.i("mmap f:", fp, "on bun");
     return Bun.mmap(fp);
-  } else if (isDeno) {
-    log.i("mmap f:", fp, "unavailable on deno");
   }
   return null;
 }
