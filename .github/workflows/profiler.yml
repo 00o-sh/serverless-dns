@@ -41,7 +41,7 @@ env:
   GIT_REF: ${{ github.event.inputs.git-ref || github.ref }}
   JS_RUNTIME: 'node'
   MAXTIME_SEC: '30s'
-  NODE_VER: '25.x'
+  NODE_VER: '26.x'
   DENO_VER: '2.x'
   BUN_VER: '1.x'
   MODE: 'p1'
@@ -54,7 +54,7 @@ jobs:
 
     steps:
       - name: 🍌 Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.GIT_REF }}
           fetch-depth: 0
@@ -68,9 +68,9 @@ jobs:
           JSR: ${{ github.event.inputs.js-runtime || env.JS_RUNTIME }}
 
       # docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs-or-python
-      - name: 🐎 Setup Node @v22
+      - name: 🐎 Setup Node
         if: env.JS_RUNTIME == 'node'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VER }}
 
@@ -84,7 +84,7 @@ jobs:
       # deno.com/blog/deploy-static-files#example-a-statically-generated-site
       - name: 🦕 Setup Deno @2.x
         if: env.JS_RUNTIME == 'deno'
-        uses: denoland/setup-deno@main
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VER }}
 
@@ -92,12 +92,12 @@ jobs:
         if: env.JS_RUNTIME == 'deno'
         run: |
           deno task prepare
-          deno cache ./src/server-deno.ts
+          deno cache --allow-import ./src/server-deno.ts
 
       # bun.sh/docs/cli/install#ci-cd
       - name: 🐇 Setup Bun @ latest
         if: env.JS_RUNTIME == 'bun'
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: latest
 

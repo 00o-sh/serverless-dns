@@ -50,7 +50,7 @@ function getDateInfo(timestamp) {
  */
 async function prefetch(codec = CODEC) {
   const now = currentEpoch();
-  const { week: wk, month: mm, year: yyyy } = getDateInfo(now);
+  let { week: wk, month: mm, year: yyyy } = getDateInfo(now);
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     const configUrl = `${BASE_URL}/${yyyy}/${DIR}/${mm}-${wk}/${codec}/${FILE_BASIC_CONFIG}`;

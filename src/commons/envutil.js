@@ -52,8 +52,8 @@ export function hasDisk() {
 }
 
 export function useMmap() {
-  // got disk on fly and local deploys
-  return (onFly() || onLocal()) && (isNode() || isBun());
+  // got disk on fly and local deploys; only bun has built-in mmap support
+  return (onFly() || onLocal()) && isBun();
 }
 
 export function hasDynamicImports() {

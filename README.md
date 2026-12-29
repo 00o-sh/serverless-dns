@@ -81,7 +81,7 @@ npm update
 # run serverless-dns on node
 ./run n
 
-# run a clinicjs.org profiler
+# run one of node's built-in profilers, results go to ./.profiles
 ./run n [cpu|fn|mem]
 ```
 

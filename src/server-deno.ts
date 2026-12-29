@@ -89,10 +89,7 @@ function systemUp() {
         key: Deno.readTextFileSync(keypath),
       }
     : { cert: "", key: "" };
-  // deno.land/manual@v1.18.0/runtime/http_server_apis_low_level
-  const httpOpts = {
-    alpnProtocols: ["h2", "http/1.1"],
-  };
+  // Deno.serve always negotiates h2 & http/1.1, and throws on "alpnProtocols"
 
   startDoh();
   startDotIfPossible();
@@ -105,7 +102,6 @@ function systemUp() {
         {
           ...dohConnOpts,
           ...tlsOpts,
-          ...httpOpts,
           ...sigOpts,
         },
         serveDoh

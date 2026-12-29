@@ -11,6 +11,9 @@ waitsec="${3:-0}";
 qdoh="${QDOH:-invalid}";
 prestart=""
 proc0=""
+# output of node's built-in profilers: [cpu|mem|fn]
+profdir="./.profiles"
+nodesrc="./src/server-node.js"
 
 echo "run $runtime";
 
@@ -105,7 +108,7 @@ if [ $runtime = "bun" ] || [ $runtime = "b" ]; then
 elif [ $runtime = "deno" ] || [ $runtime = "d" ]; then
   echo "note: deno v2+ required";
   echo "using `which deno`";
-  start="deno run --unstable \
+  start="deno run \
            --allow-import \
            --allow-env \
            --allow-net \
@@ -130,7 +133,7 @@ else
   echo "using `which node`";
   # verbose: NODE_DEBUG=http2,http,tls,net... ref: stackoverflow.com/a/46858827
   export NODE_OPTIONS="--trace-warnings --max-old-space-size=320 --heapsnapshot-signal=SIGUSR2 --heapsnapshot-near-heap-limit=2"
-  start="node ./src/server-node.js";
+  start="node ${nodesrc}";
 fi
 
 # prestart ceremony, if any
@@ -147,10 +150,10 @@ if [ $profiler = "cpu" ]; then
     exit 1
   fi
 
-  echo "profiler (cpu): running clinicjs flame";
-  echo "profiler (cpu): press ctrl+c to open cpu flame graphs in a browser";
+  echo "profiler (cpu): press ctrl+c to write a .cpuprofile to ${profdir}";
+  echo "profiler (cpu): open it in Chrome DevTools > Performance, or on speedscope.app";
   profilerbanner;
-  npx clinic flame -- $start
+  bgcmd "node --cpu-prof --cpu-prof-dir=${profdir} ${nodesrc}"
   proc0=$!
 elif [ $profiler = "mem" ]; then
   if [ $runtime != "node" ] && [ $runtime != "n" ]; then
@@ -158,10 +161,10 @@ elif [ $profiler = "mem" ]; then
     exit 1
   fi
 
-  echo "profiler (mem): running clinicjs heapprofile"
-  echo "profiler (mem): press ctrl+c to open memory flame graphs in a browser"
+  echo "profiler (mem): press ctrl+c to write a .heapprofile to ${profdir}"
+  echo "profiler (mem): open it in Chrome DevTools > Memory, or on speedscope.app"
   profilerbanner;
-  npx clinic heapprofiler -- $start
+  bgcmd "node --heap-prof --heap-prof-dir=${profdir} ${nodesrc}"
   proc0=$!
 elif [ $profiler = "fn" ]; then
   if [ $runtime != "node" ] && [ $runtime != "n" ]; then
@@ -169,10 +172,11 @@ elif [ $profiler = "fn" ]; then
     exit 1
   fi
 
-  echo "profiler (fn): running clinicjs bubbleprof"
-  echo "profiler (fn): press ctrl+c to open func bubble graphs in a browser"
+  echo "profiler (fn): press ctrl+c to write a trace of async calls to ${profdir}"
+  echo "profiler (fn): open it on ui.perfetto.dev"
+  mkdir -p "${profdir}"
   profilerbanner;
-  npx clinic bubbleprof -- $start
+  bgcmd "node --trace-event-categories v8,node,node.async_hooks --trace-event-file-pattern ${profdir}/trace-\${pid}-\${rotation}.json ${nodesrc}"
   proc0=$!
 elif [ $profiler = "profile1" ] || [ $profiler = "p1" ]; then
   if [ $qdoh = "invalid" ]; then
